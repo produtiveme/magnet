@@ -1,0 +1,33 @@
+<!--
+  Este é o cabeçalho reutilizável.
+  Ele não é uma página completa, apenas o trecho de HTML do menu.
+  O magnet.js irá buscá-lo e injetá-lo nas páginas.
+-->
+<nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-16">
+        <!-- Logo -->
+        <div class="flex-shrink-0 flex items-center">
+            <!-- Linkado para o dashboard -->
+            <a href="dashboard.html" class="text-2xl font-bold text-primary-500 font-heading">
+                Magnet ⚡️
+            </a>
+        </div>
+        <!-- Links de Navegação -->
+        <div class="flex items-center space-x-4">
+            <a href="dashboard.html" class="text-text hover:text-primary-500 px-3 py-2 rounded-md text-sm font-medium">Dashboard</a>
+            
+            <!-- 
+              Este link para "Novo POP" agora limpa o localStorage antes de navegar.
+              Isso garante que a página editor.html saiba que deve abrir um formulário em branco.
+            -->
+            <a href="editor.html" onclick="localStorage.removeItem('editPopId')" class="bg-primary-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-600 shadow-sm">
+                Novo POP
+            </a>
+
+            <!-- Link para sair (volta ao login) -->
+            <a href="login.html" class="text-gray-500 hover:text-primary-500" title="Sair">
+                <svg class="w-6 h-6"><use href="#icon-logout"></use></svg>
+            </a>
+        </div>
+    </div>
+</nav>

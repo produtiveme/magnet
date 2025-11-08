@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projeto Magnet - Editor de POP</title>
+    
+    <!-- Carrega o Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Importa as fontes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Carrega o Mermaid.js -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+
+    <!-- Carrega nosso CSS customizado (Passo 1) -->
+    <link rel="stylesheet" href="magnet.css">
+
+    <!-- Configuração do Tailwind (Cores e Fontes) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': { '50': '#fff4ed', '100': '#ffe7d6', '200': '#ffc8ac', '300': '#ffa681', '400': '#ff7c52', '500': '#FF4E00', '600': '#e64600', '700': '#c03a00', '800': '#9a2f00', '900': '#7d2800', '950': '#421200' },
+                        'secondary': { '50': '#fff7f0', '100': '#ffeedb', '200': '#ffe0c2', '300': '#FFC280', '400': '#ffb56f', '500': '#ffa14d', '600': '#e6892e', '700': '#c06d1f', '800': '#9a571a', '900': '#7d4817', '950': '#42220b' },
+                        'text': '#1D1C1B',
+                        'accent1': { '50': '#f0f7f3', '100': '#dfeee7', '200': '#c5e0d3', '300': '#a2cdb8', '400': '#7fb89a', '500': '#6B9E83', '600': '#57866d', '700': '#476f5a', '800': '#3b5a4b', '900': '#324a3f', '950': '#1c2a24' },
+                        'accent2': { '50': '#f7fbfb', '100': '#e6f4f4', '200': '#D4E7E6', '300': '#bce1df', '400': '#9dd2cf', '500': '#85c3c0', '600': '#6daeac', '700': '#5a908e', '800': '#4d7574', '900': '#426160', '950': '#2c4140' },
+                        'bg': '#FFF9F3',
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'sans-serif'],
+                        'heading': ['"Bricolage Grotesque"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-100 text-text">
+
+    <!-- Ícones SVG (necessários para o cabeçalho e botões do editor) -->
+    <svg width="0" height="0" class="hidden">
+        <symbol xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" id="icon-logout">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+        </symbol>
+        <symbol xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" id="icon-edit">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+        </symbol>
+        <symbol xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" id="icon-approve">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </symbol>
+        <symbol xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" id="icon-plus">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </symbol>
+        <symbol xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" id="icon-trash">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12.576 0c.265-.03.53-.057.795-.082m-7.054 4.075L3 11T3.5 5.79m15.86 0L21 11m-18 0h18" />
+        </symbol>
+        <symbol xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" id="icon-arrow-left">
+             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+        </symbol>
+    </svg>
+
+    <!--
+      Placeholder para o Cabeçalho
+      O magnet.js vai carregar o _header.html aqui.
+    -->
+    <header id="header-placeholder" class="bg-white border-b border-secondary-200 sticky top-0 z-10"></header>
+
+    <!-- 
+      Usamos o ID 'page-editor' para que o magnet.js 
+      saiba qual parte da lógica inicializar.
+    -->
+    <main id="page-editor" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                
+        <!-- Cabeçalho do Editor -->
+        <div class="flex justify-between items-center mb-6">
+            <div class="flex items-center gap-3">
+                <!-- Este 'a' funciona porque o dashboard.html está na mesma pasta -->
+                <a href="dashboard.html" class="text-gray-500 hover:text-text" title="Voltar ao Dashboard">
+                    <svg class="w-6 h-6"><use href="#icon-arrow-left"></use></svg>
+                </a>
+                <h1 id="editor-title" class="text-3xl font-bold">Editar POP</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <button class="text-sm text-gray-600 hover:text-red-600">Descartar Alterações</button>
+                <button class="text-sm font-medium bg-gray-200 text-text px-4 py-2 rounded-lg hover:bg-gray-300 shadow-sm">
+                    Salvar como Rascunho
+                </button>
+                <button class="text-sm font-medium bg-accent1-500 text-white px-4 py-2 rounded-lg hover:bg-accent1-600 shadow-sm">
+                    Publicar POP
+                </button>
+            </div>
+        </div>
+
+        <!-- Layout Principal do Editor (Grid) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Coluna Esquerda (Formulário Principal) -->
+            <div class="lg:col-span-2 space-y-6">
+
+                <!-- Card: Informações Básicas -->
+                <div class="bg-white p-6 rounded-lg shadow border border-secondary-200">
+                    <h2 class="text-2xl font-bold mb-6 font-heading">Informações Básicas</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="pop-titulo" class="block text-sm font-medium text-text mb-1">Título do POP</label>
+                            <input type="text" id="pop-titulo" class="w-full px-4 py-2 rounded-lg border border-secondary-300 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="pop-autor" class="block text-sm font-medium text-text mb-1">Autor</label>
+                                <select id="pop-autor" class="w-full p-2 rounded-lg border border-secondary-300 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                    <option value="1">Daniel</option>
+                                    <option value="2">Simone</option>
+                                    <option value="3">RH Estratégico</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="pop-slug" class="block text-sm font-medium text-text mb-1">Slug da URL (Ex: POP-001)</label>
+                                <input type="text" id="pop-slug" class="w-full px-4 py-2 rounded-lg border border-secondary-300 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                            </div>
+                        </div>
+                       
+                        <div>
+                            <label for="pop-empresa_contexto" class="block text-sm font-medium text-text mb-1">Contexto da Empresa</label>
+                            <input type="text" id="pop-empresa_contexto" class="w-full px-4 py-2 rounded-lg border border-secondary-300 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        </div>
+
+                        <div>
+                            <label for="pop-objetivo" class="block text-sm font-medium text-text mb-1">Objetivo</label>
+                            <textarea id="pop-objetivo" rows="3" class="w-full px-4 py-2 rounded-lg border border-secondary-300 focus:outline-none focus:ring-2 focus:ring-primary-500"></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Card: A Receita (Etapas Visuais) -->
+                <div class="bg-white p-6 rounded-lg shadow border border-secondary-200">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold font-heading">Modo de Preparo (Passo a Passo)</h2>
+                        <!-- ID adicionado para o magnet.js -->
+                        <button id="add-step-button" class="text-sm font-medium bg-primary-500 text-white px-4 py-2 rounded-lg hover:bg-primary-600 shadow-sm flex items-center gap-1">
+                            <svg class="w-5 h-5"><use href="#icon-plus"></use></svg>
+                            Adicionar Etapa
+                        </button>
+                    </div>
+                    
+                    <ol id="steps-list" class="space-y-4">
+                        <!-- Etapas serão renderizadas aqui pelo magnet.js -->
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Coluna Direita (Metadados e Aprendizados) -->
+            <div class="lg:col-span-1 space-y-6">
+                
+                <!-- Card: Metadados -->
+                <div class="bg-white p-6 rounded-lg shadow border border-secondary-200">
+                    <h2 class="text-2xl font-bold mb-6 font-heading">Metadados</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="pop-categoria" class="block text-sm font-medium text-text mb-1">Categoria</label>
+                            <input type="text" id="pop-categoria" class="w-full px-4 py-2 rounded-lg border border-secondary-300 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        </div>
+                        <div>
+                            <label for="pop-camada" class="block text-sm font-medium text-text mb-1">Camada</label>
+                            <select id="pop-camada" class="w-full p-2 rounded-lg border border-secondary-300 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                <option>Operacional</option>
+                                <option>Tático</option>
+                                <option>Estratégico</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="pop-nivel_complexidade" class="block text-sm font-medium text-text mb-1">Nível de Complexidade</label>
+                            <select id="pop-nivel_complexidade" class="w-full p-2 rounded-lg border border-secondary-300 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                <option>Iniciante</option>
+                                <option>Intermediário</option>
+                                <option>Avançado</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="pop-tags" class="block text-sm font-medium text-text mb-1">Tags (separadas por vírgula)</label>
+                            <input type="text" id="pop-tags" class="w-full px-4 py-2 rounded-lg border border-secondary-300 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        </div>
+                        <div>
+                            <label for="pop-ferramentas_usadas" class="block text-sm font-medium text-text mb-1">Ferramentas (separadas por vírgula)</label>
+                            <input type="text" id="pop-ferramentas_usadas" class="w-full px-4 py-2 rounded-lg border border-secondary-300 focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card: Aprendizados -->
+                <div class="bg-white p-6 rounded-lg shadow border border-secondary-200">
+                    <h2 class="text-2xl font-bold mb-6 font-heading">Campos de Aprendizado</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="pop-historia_curta" class="block text-sm font-medium text-text mb-1">História Curta</label>
+                            <textarea id="pop-historia_curta" rows="3" class="w-full px-4 py-2 rounded-lg border border-secondary-300 focus:outline-none focus:ring-2 focus:ring-primary-500"></textarea>
+                        </div>
+                        <div>
+                            <label for="pop-dicas_e_boas_praticas" class="block text-sm font-medium text-text mb-1">Dicas e Boas Práticas</label>
+                            <textarea id="pop-dicas_e_boas_praticas" rows="3" class="w-full px-4 py-2 rounded-lg border border-secondary-300 focus:outline-none focus:ring-2 focus:ring-primary-500"></textarea>
+                        </div>
+                        <div>
+                            <label for="pop-problemas_comuns" class="block text-sm font-medium text-text mb-1">Problemas Comuns</label>
+                            <textarea id="pop-problemas_comuns" rows="3" class="w-full px-4 py-2 rounded-lg border border-secondary-300 focus:outline-none focus:ring-2 focus:ring-primary-500"></textarea>
+                        </div>
+                        <div>
+                            <label for="pop-impacto_no_negocio" class="block text-sm font-medium text-text mb-1">Impacto no Negócio</label>
+                            <textarea id="pop-impacto_no_negocio" rows="3" class="w-full px-4 py-2 rounded-lg border border-secondary-300 focus:outline-none focus:ring-2 focus:ring-primary-500"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+            </div> <!-- Fim da Coluna Direita -->
+
+        </div> <!-- Fim do Grid Principal -->
+
+        <!-- Card: Editor Mermaid (Largura Total) -->
+        <div class="bg-white p-6 rounded-lg shadow border border-secondary-200 mt-6">
+             <h2 class="text-2xl font-bold mb-6 font-heading">Editor de Fluxograma (Mermaid)</h2>
+             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 <div>
+                     <label for="mermaid-code" class="block text-sm font-medium text-text mb-1">Código Mermaid</label>
+                     <textarea 
+                        id="mermaid-code" 
+                        rows="12" 
+                        class="w-full p-3 rounded-lg border border-secondary-300 focus:outline-none focus:ring-2 focus:ring-primary-500 font-mono text-sm"
+                     ></textarea>
+                 </div>
+                 <div class="h-full">
+                     <label class="block text-sm font-medium text-text mb-1">Preview</label>
+                     <div id="mermaid-preview-container" class="w-full h-full min-h-[200px] p-3 border border-secondary-200 rounded-lg bg-bg overflow-auto flex items-center justify-center">
+                         <!-- Preview do Mermaid será renderizado aqui -->
+                     </div>
+                 </div>
+             </div>
+        </div>
+
+     </main>
+
+    <!-- Carrega nossa lógica JS (Passo 2) -->
+    <!-- Ele vai detectar o ID 'page-editor' e rodar 'initEditorPage()' -->
+    <script src="magnet.js"></script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projeto Magnet - Dashboard</title>
+    
+    <!-- Carrega o Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Importa as fontes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Carrega nosso CSS customizado (Passo 1) -->
+    <link rel="stylesheet" href="magnet.css">
+
+    <!-- Configuração do Tailwind (Cores e Fontes) -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': { '50': '#fff4ed', '100': '#ffe7d6', '200': '#ffc8ac', '300': '#ffa681', '400': '#ff7c52', '500': '#FF4E00', '600': '#e64600', '700': '#c03a00', '800': '#9a2f00', '900': '#7d2800', '950': '#421200' },
+                        'secondary': { '50': '#fff7f0', '100': '#ffeedb', '200': '#ffe0c2', '300': '#FFC280', '400': '#ffb56f', '500': '#ffa14d', '600': '#e6892e', '700': '#c06d1f', '800': '#9a571a', '900': '#7d4817', '950': '#42220b' },
+                        'text': '#1D1C1B',
+                        'accent1': { '50': '#f0f7f3', '100': '#dfeee7', '200': '#c5e0d3', '300': '#a2cdb8', '400': '#7fb89a', '500': '#6B9E83', '600': '#57866d', '700': '#476f5a', '800': '#3b5a4b', '900': '#324a3f', '950': '#1c2a24' },
+                        'accent2': { '50': '#f7fbfb', '100': '#e6f4f4', '200': '#D4E7E6', '300': '#bce1df', '400': '#9dd2cf', '500': '#85c3c0', '600': '#6daeac', '700': '#5a908e', '800': '#4d7574', '900': '#426160', '950': '#2c4140' },
+                        'bg': '#FFF9F3',
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'sans-serif'],
+                        'heading': ['"Bricolage Grotesque"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-100 text-text">
+
+    <!-- Ícones SVG (necessários para os botões) -->
+    <svg width="0" height="0" class="hidden">
+        <symbol xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" id="icon-logout">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+        </symbol>
+        <symbol xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" id="icon-edit">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+        </symbol>
+        <symbol xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" id="icon-approve">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </symbol>
+        <symbol xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" id="icon-plus">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </symbol>
+        <symbol xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" id="icon-trash">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12.576 0c.265-.03.53-.057.795-.082m-7.054 4.075L3 11T3.5 5.79m15.86 0L21 11m-18 0h18" />
+        </symbol>
+    </svg>
+
+    <!--
+      Placeholder para o Cabeçalho
+      O magnet.js vai carregar o _header.html aqui.
+    -->
+    <header id="header-placeholder" class="bg-white border-b border-secondary-200 sticky top-0 z-10"></header>
+
+    <!-- 
+      Usamos o ID 'page-dashboard' para que o magnet.js 
+      saiba qual parte da lógica inicializar.
+    -->
+    <main id="page-dashboard" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <h1 class="text-3xl font-bold mb-6">Dashboard de Curadoria</h1>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-lg shadow border border-secondary-200">
+                <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wider font-heading">POPs Aprovados</h3>
+                <p class="text-4xl font-bold text-primary-500 mt-2">3</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow border border-secondary-200">
+                <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wider font-heading">POPs Pendentes</h3>
+                <p class="text-4xl font-bold text-secondary-500 mt-2">2</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow border border-secondary-200">
+                <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wider font-heading">Autores Cadastrados</h3>
+                <p class="text-4xl font-bold text-accent1-500 mt-2">3</p>
+            </div>
+        </div>
+
+        <!-- Tabela 1: Submissões Pendentes (Fluxo 1.2) -->
+        <div class="mb-12">
+            <h2 class="text-2xl font-bold mb-4">Submissões Pendentes (da Comunidade)</h2>
+            <div class="bg-white rounded-lg shadow border border-secondary-200 overflow-hidden">
+                <table class="min-w-full divide-y divide-secondary-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Título</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Autor</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Categoria</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-secondary-200">
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium text-text">Como fazemos a Fatura de Cartão</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-gray-600">Carlos (Financeiro SaaS)</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-gray-600">Financeiro</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                                <button class="text-accent1-600 hover:text-accent1-900" title="Pré-Aprovar e Refinar">
+                                    <svg class="w-5 h-5 inline-block"><use href="#icon-approve"></use></svg> Pré-Aprovar
+                                </button>
+                                <button class="text-red-600 hover:text-red-900" title="Rejeitar">
+                                    <svg class="w-5 h-5 inline-block"><use href="#icon-trash"></use></svg>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium text-text">Rotina de Backup Semanal</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-gray-600">Maria (Agência de TI)</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-gray-600">Infra / TI</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                                <button class="text-accent1-600 hover:text-accent1-900" title="Pré-Aprovar e Refinar">
+                                    <svg class="w-5 h-5 inline-block"><use href="#icon-approve"></use></svg> Pré-Aprovar
+                                </button>
+                                <button class="text-red-600 hover:text-red-900" title="Rejeitar">
+                                    <svg class="w-5 h-5 inline-block"><use href="#icon-trash"></use></svg>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tabela 2: POPs Publicados/Rascunhos (Internos) -->
+        <div>
+            <h2 class="text-2xl font-bold mb-4">POPs Internos (Publicados e Rascunhos)</h2>
+             <div class="bg-white rounded-lg shadow border border-secondary-200 overflow-hidden">
+                <table class="min-w-full divide-y divide-secondary-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Título</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Categoria</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-secondary-200">
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium text-text">Como eu preparo um vídeo para o YouTube</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-gray-600">Marketing / YouTube</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                    Publicado
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                                <!-- ID adicionado para o magnet.js encontrar -->
+                                <button id="edit-pop-001" class="text-primary-600 hover:text-primary-900" title="Editar">
+                                    <svg class="w-5 h-5 inline-block"><use href="#icon-edit"></use></svg> Editar
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium text-text">Processo Semanal de Fechamento Financeiro</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-gray-600">Financeiro</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                    Publicado
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                                <button class="text-primary-600 hover:text-primary-900" title="Editar">
+                                    <svg class="w-5 h-5 inline-block"><use href="#icon-edit"></use></svg> Editar
+                                </button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium text-text">Processo Mestre de Onboarding</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-gray-600">Recursos Humanos / People</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                    Rascunho
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                                <button class="text-primary-600 hover:text-primary-900" title="Editar">
+                                    <svg class="w-5 h-5 inline-block"><use href="#icon-edit"></use></svg> Editar
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Carrega nossa lógica JS (Passo 2) -->
+    <!-- Ele vai detectar o ID 'page-dashboard' e rodar 'initDashboardPage()' -->
+    <script src="magnet.js"></script>
+</body>
+</html>
