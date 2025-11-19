@@ -41,7 +41,7 @@ const app = {
     mermaidRenderTimer: null, // Timer para o "debounce"
 
     // --- Lógica do Editor ---
-    
+
     openEditor(popData = null) {
         if (!popData) {
             popData = mockAdminData['empty'];
@@ -49,7 +49,7 @@ const app = {
         } else {
             document.getElementById('editor-title').textContent = "Editar POP";
         }
-        
+
         // Preenche os campos simples
         document.getElementById('pop-titulo').value = popData.titulo;
         document.getElementById('pop-autor').value = popData.autor; // No futuro, buscaria o autor
@@ -71,26 +71,26 @@ const app = {
         // Preenche o editor de Passo a Passo
         this.currentSteps = JSON.parse(JSON.stringify(popData.passo_a_passo || [])); // Clona o array
         this.renderSteps();
-        
+
         // Preenche o editor Mermaid
         const mermaidEditor = document.getElementById('mermaid-code');
         mermaidEditor.value = popData.fluxograma_mermaid || '';
         this.updateMermaidPreview(); // Renderiza o preview inicial
     },
-    
+
     // --- Lógica do Passo a Passo (2.2.2) ---
-    
+
     renderSteps() {
         const list = document.getElementById('steps-list');
         if (!list) return; // Segurança: só roda se a lista existir
-        
+
         list.innerHTML = ''; // Limpa a lista
-        
+
         if (this.currentSteps.length === 0) {
             list.innerHTML = `<li class="text-center text-gray-500 italic">Nenhuma etapa adicionada.</li>`;
             return;
         }
-        
+
         this.currentSteps.forEach((step, index) => {
             const li = document.createElement('li');
             li.className = "flex items-start gap-4 p-4 border border-secondary-200 rounded-lg";
@@ -119,27 +119,27 @@ const app = {
             list.appendChild(li);
         });
     },
-    
+
     addStep() {
         const newOrder = this.currentSteps.length + 1;
         this.currentSteps.push({ ordem: newOrder, descricao: "", responsavel: "" });
         this.renderSteps();
     },
-    
+
     removeStep(index) {
         this.currentSteps.splice(index, 1);
         // Re-ordena
         this.currentSteps.forEach((step, i) => step.ordem = i + 1);
         this.renderSteps();
     },
-    
+
     updateStep(index, field, value) {
         if (this.currentSteps[index]) {
             this.currentSteps[index][field] = value;
         }
         // Não precisa re-renderizar, o input já atualiza
     },
-    
+
     // --- Lógica do Editor Mermaid (2.3) ---
 
     handleMermaidInput() {
@@ -152,7 +152,7 @@ const app = {
             this.updateMermaidPreview();
         }, 300); // 300ms de atraso
     },
-    
+
     async updateMermaidPreview() {
         const code = document.getElementById('mermaid-code').value;
         const previewContainer = document.getElementById('mermaid-preview-container');
@@ -160,17 +160,17 @@ const app = {
         try {
             // Passo 1: Tenta validar (parse) a sintaxe.
             await mermaid.parse(code);
-            
+
             // Passo 2: Se a validação passou, limpa o container
-            previewContainer.innerHTML = ''; 
+            previewContainer.innerHTML = '';
             const { svg } = await mermaid.render('mermaid-preview-graph', code);
             previewContainer.innerHTML = svg;
 
         } catch (e) {
             // Passo 3: Se a validação falhou, mostra o erro DENTRO do container.
             const errorMessage = (e.message || 'Erro ao processar o gráfico.')
-                .replace(/</g, '&lt;') 
-                .replace(/>/g, '&gt;'); 
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
 
             previewContainer.innerHTML = `
                 <div class="mermaid-error-placeholder">
@@ -180,7 +180,7 @@ const app = {
             `;
         }
     },
-    
+
     // --- Funções de Inicialização por Página ---
 
     /**
@@ -189,7 +189,7 @@ const app = {
     async loadHeader() {
         const headerPlaceholder = document.getElementById('header-placeholder');
         if (!headerPlaceholder) return; // Não carrega se não houver placeholder
-        
+
         try {
             const response = await fetch('_header.html');
             if (!response.ok) throw new Error('Cabeçalho não encontrado');
@@ -207,19 +207,58 @@ const app = {
     initLoginPage() {
         const loginForm = document.getElementById('login-form');
         const loginError = document.getElementById('login-error');
-        
-        loginForm.addEventListener('submit', (e) => {
+
+        // URL do Webhook do N8N (ProduPop - Admin Login)
+        const N8N_WEBHOOK_URL = 'https://work.produ-cloud.com/webhook/produpop_envia_login';
+
+        loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const user = document.getElementById('username').value;
-            const pass = document.getElementById('password').value;
-            
-            // Simulação simples de validação (no futuro, chamaria a API JWT)
-            if (user === 'admin' && pass === 'pokemon') {
-                loginError.classList.add('hidden');
-                // Redireciona para o dashboard
-                window.location.href = 'dashboard.html'; 
-            } else {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const submitButton = loginForm.querySelector('button[type="submit"]');
+            const originalButtonText = submitButton.innerText;
+
+            // Estado de carregamento
+            submitButton.disabled = true;
+            submitButton.innerText = 'Entrando...';
+            loginError.classList.add('hidden');
+
+            try {
+                const response = await fetch(N8N_WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Login com sucesso
+                    // Salva o token e dados do usuário (se retornados)
+                    // O N8N retorna um JWT no nó "JWT" -> "Respond to Webhook"
+                    // Assumindo que a resposta seja algo como { "token": "...", "user": { ... } }
+                    // Ou se for direto o JWT, precisamos ajustar. 
+                    // Baseado no JSON do usuário, o último nó é "Respond to Webhook" ligado ao "JWT".
+                    // O nó JWT gera o token. O Respond to Webhook deve retornar esse token.
+
+                    // Vamos salvar o que vier por enquanto.
+                    localStorage.setItem('authToken', JSON.stringify(data));
+                    localStorage.setItem('user', username); // Salva o usuário para referência
+
+                    window.location.href = 'dashboard.html';
+                } else {
+                    // Erro de login (401 ou outro)
+                    throw new Error(data.status || 'Erro ao fazer login.');
+                }
+            } catch (error) {
+                console.error('Erro no login:', error);
+                loginError.textContent = error.message || 'Erro de conexão com o servidor.';
                 loginError.classList.remove('hidden');
+            } finally {
+                submitButton.disabled = false;
+                submitButton.innerText = originalButtonText;
             }
         });
     },
@@ -237,7 +276,7 @@ const app = {
                 window.location.href = 'editor.html';
             });
         }
-        
+
         // Anexa o clique do botão "Novo POP"
         const newPopButton = document.getElementById('new-pop-button');
         if (newPopButton) {
@@ -256,13 +295,13 @@ const app = {
         const popIdToEdit = localStorage.getItem('editPopId');
         const popData = popIdToEdit ? mockAdminData[popIdToEdit] : mockAdminData['empty'];
         this.openEditor(popData);
-        
+
         // "Liga" o editor mermaid
         const mermaidEditor = document.getElementById('mermaid-code');
         if (mermaidEditor) {
             mermaidEditor.addEventListener('input', () => this.handleMermaidInput());
         }
-        
+
         // "Liga" o botão de Adicionar Etapa
         const addStepButton = document.getElementById('add-step-button');
         if (addStepButton) {
@@ -275,13 +314,15 @@ const app = {
      */
     init() {
         // Configuração inicial do Mermaid (global)
-        mermaid.initialize({ 
-            startOnLoad: false, 
-            theme: 'neutral',
-            flowchart: {
-                useMaxWidth: false
-            }
-        });
+        if (typeof mermaid !== 'undefined') {
+            mermaid.initialize({
+                startOnLoad: false,
+                theme: 'neutral',
+                flowchart: {
+                    useMaxWidth: false
+                }
+            });
+        }
 
         // Detecta em qual página estamos e roda a inicialização correta
         if (document.getElementById('page-login')) {
